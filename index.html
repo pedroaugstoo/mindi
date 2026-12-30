@@ -458,6 +458,13 @@ dialog .line input{text-align:center}
 .tiers small{font-size:15px;font-weight:750;color:var(--ink2)}
 .tiers>div>svg:last-child{width:28px;height:28px;color:var(--ok);stroke-width:4}
 .tiers .yet .mdl{opacity:.45}
+.tiers .now .mdl{opacity:.75}
+.tiers small{display:block;line-height:1.3}
+.tiers>div>small{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tiers .bar{display:block;height:11px;margin-top:7px}
+.how{padding:13px 16px;border-radius:16px;background:var(--sel);color:var(--selt)}
+.how b{display:block;font-size:16px;font-weight:900}
+.how p{font-size:15.5px;font-weight:750;line-height:1.35;margin-top:2px}
 .pals .lock{gap:2px}.pals .lock .pal{width:40px}
 .pals button>svg:not(.pal){width:24px;height:24px}
 .lock .pal{filter:brightness(0);opacity:.2}
@@ -614,6 +621,7 @@ dialog .err{color:var(--bad);font-size:15px;font-weight:800}
 .pips i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}
 .meds>button>svg{width:66px;height:75px;stroke:none;margin-bottom:6px}
 .meds b{font-size:16.5px;font-weight:900;line-height:1.2}
+.tapm{margin:-6px 0 16px}
 .meds small{font-size:14px;font-weight:750;color:var(--ink2);line-height:1.25;margin:2px 0 7px;font-variant-numeric:tabular-nums}
 .meds .bar{display:block;width:min(120px,100%);height:11px}
 .meds svg svg{stroke:none}
@@ -1130,10 +1138,29 @@ function questRow(tag){
 /* a medalha inteira muda de cor a cada nível: [aro, sombra, fundo, fita, fita atrás] */
 const METAL=[["#cfd6dd","#aab4bd","#f4f6f8","#b9c2ca","#a3adb6"],["#e09a5c","#b06a2c","#fff0e0","#b5532a","#8f3d1c"],["#c3d0dc","#8b9fb2","#f5f9fc","#6f88a0","#566d84"],["#ffc81f","#d99a00","#fff9df","#ff6a5f","#d9443a"],["#6fd8ff","#2496cf","#effbff","#7c5cff","#5a3bd1"]];
 const medal=(n,a)=>{const[c,d,f,r,q]=METAL[n];return`<svg class="mdl" viewBox="0 0 44 50" aria-hidden="true"><path d="M12 28L7 48l7-3 5 4 4-18z" fill="${r}"/><path d="M32 28l5 20-7-3-5 4-4-18z" fill="${q}"/><circle cx="22" cy="20.500" r="18" fill="${d}"/><circle cx="22" cy="18.500" r="18" fill="${c}"/>${n>3?'<path d="M22 .5L34.700 5.800 40 18.500 34.700 31.200 22 36.500 9.300 31.200 4 18.500 9.300 5.800z" fill="#b9efff"/><path d="M22 .5L34.700 5.800 22 18.500zM40 18.500L34.700 31.200 22 18.500zM22 36.500L9.300 31.200 22 18.500zM4 18.500L9.300 5.800 22 18.500z" fill="#fff" opacity=".75"/>':""}<circle cx="22" cy="18.500" r="13" fill="${f}"/><svg x="13" y="9.500" width="18" height="18" viewBox="0 0 28 28">${ART[a]}</svg>${n>3?star4(38,5,5,"#fff")+star4(38,5,3.6,"#35b9f2"):""}</svg>`};
-/* os quatro níveis de uma medalha */
+/* o que fazer em cada medalha: [tarefa de cada nível, explicação] */
+const HOW={
+  dias:[n=>`Estude ${num(n)} dias seguidos`,"Responda pelo menos um cartão por dia, sem pular nenhum. Vale a sua maior sequência."],
+  resp:[n=>`Dê ${num(n)} respostas`,"Cada cartão que você responde ao estudar conta, acertando ou errando."],
+  dom:[n=>`Domine ${num(n)} cartões`,"Um cartão fica dominado quando você já lembra tão bem que ele só volta depois de 21 dias ou mais."],
+  foco:[n=>`Bata a meta diária em ${num(n)} dias`,"A meta é a quantidade de cartões por dia. Você pode mudar na engrenagem, em Estudo."],
+  miss:[n=>`Cumpra ${num(n)} missões do dia`,"As missões ficam no começo da aba Prêmios e mudam todos os dias."],
+  perf:[n=>`Termine ${pl(n,"rodada","rodadas")} sem errar`,"A rodada precisa ter pelo menos 10 respostas, todas certas."],
+  esc:[n=>`Escreva ${num(n)} respostas certas`,"Ao estudar, toque em Escrever e digite a resposta antes de ver o verso."],
+  novo:[n=>`Crie ${num(n)} cartões`,"Use a aba Adicionar: crie um por um ou cole uma lista pronta."],
+  nivel:[n=>`Chegue ao nível ${num(n)}`,"Você sobe de nível com os pontos que ganha ao estudar, cumprir missões e jogar desafios."],
+  bau:[n=>`Abra o baú do dia ${pl(n,"vez","vezes")}`,"O baú abre quando você cumpre todas as missões do dia."],
+  mara:[n=>`Dê ${num(n)} respostas no mesmo dia`,"Vale o seu melhor dia. Cartões repetidos e a prática também contam."],
+  emb:[n=>`Acerte ${num(n)} seguidas`,"Os acertos precisam ser na mesma rodada. Se errar, a contagem recomeça. Vale a sua melhor marca."],
+  cole:[n=>`Tenha ${num(n)} baralhos com 5 cartões`,"Só contam os baralhos que têm pelo menos 5 cartões. Crie mais na aba Adicionar."],
+  tempo:[n=>`Complete ${pl(n,"desafio","desafios")}`,"Crie um desafio contra o tempo na aba Baralhos e jogue até o relógio zerar."],
+  raio:[n=>`Acerte ${num(n)} em um só desafio`,"No desafio contra o tempo, acerte o máximo que puder antes de o relógio zerar. Vale o seu recorde."],
+  moda:[n=>`Troque pontos por ${pl(n,"item","itens")}`,"No Guarda-roupa, na aba Prêmios, use seus pontos para pegar roupinhas e fundos."]
+};
+/* os quatro níveis de uma medalha e como chegar em cada um */
 function medDlg(k){
-  const m=MED.find(x=>x[0]===k);if(!m)return;const[,a,name,T,u,f]=m,n=S.md[k]||0,v=f();
-  openDlg(name,`<div class="tiers">${T.map((t,i)=>`<div class="${i<n?"":"yet"}">${medal(i+1,a)}<span><b>${TIER[i+1][0].toUpperCase()+TIER[i+1].slice(1)}</b><small>${num(t)} ${un(t,u)}</small></span>${i<n?ic("check"):i===n?`<small>${num(Math.min(v,t))} de ${num(t)}</small>`:""}</div>`).join("")}</div>`,'<button type="button" class="big" data-act="close">Fechar</button>',()=>true);
+  const m=MED.find(x=>x[0]===k);if(!m)return;const[,a,name,T,,f]=m,n=S.md[k]||0,v=f(),[task,tip]=HOW[k];
+  openDlg(name,`<div class="how"><b>Como conquistar</b><p>${tip}</p></div><div class="tiers">${T.map((t,i)=>`<div class="${i<n?"":i===n?"now":"yet"}">${medal(i+1,a)}<span><b>${TIER[i+1][0].toUpperCase()+TIER[i+1].slice(1)}</b><small>${task(t)}</small>${i===n?`<span class="bar" style="--bar:${["#e09a5c","#93a5b5","#ffc81f","#35b9f2"][i]}"><i style="transform:translateX(${Math.min(1,v/t)*100-100}%)"></i></span>`:""}</span>${i<n?ic("check"):i===n?`<small>${num(Math.min(v,t))} de ${num(t)}</small>`:""}</div>`).join("")}</div>`,'<button type="button" class="big" data-act="close">Entendi</button>',()=>true);dlg.scrollTop=0;
 }
 /* ---------- guarda-roupa: o que dá para gastar são os pontos ganhos menos os já usados; o nível não desce ---------- */
 let ws="cab",wt=null;
@@ -1198,7 +1225,7 @@ function prize(still){
   <section class="surf half keep${str?"":" zero"}">${art("fire")}<b>${pl(str,"dia seguido","dias seguidos")}<small>${Math.max(S.best,str)>1?`Seu recorde: ${Math.max(S.best,str)} dias`:"Estude todos os dias para crescer"}</small></b><span class="sh" role="img" aria-label="${pl(S.sh,"escudo","escudos")} de ${MAXSH}">${[0,1].map(i=>`<svg class="art${i<S.sh?"":" off"}" viewBox="0 0 28 28">${ART.guard}</svg>`).join("")}</span><p class="why">${S.sh?`Você tem ${pl(S.sh,"escudo","escudos")}. Se faltar um dia, um escudo é usado sozinho e sua sequência continua.`:"Seus escudos acabaram. Abra o baú do dia para ganhar outro e proteger sua sequência."}</p></section>
   <section class="surf closet"></section>
   <section class="surf"><h2>Sua turma<small>${mine} de ${PALS.length}</small></h2><div class="club">${crew(p=>!(p.at>=25))}</div><h3>${art("star")}Especiais<small>Só nos níveis mais altos</small></h3><div class="club sp">${crew(p=>p.at>=25)}</div></section>
-  <section class="surf"><h2>Medalhas<small>${got} de ${MED.length*4}</small></h2><div class="meds">${MED.map(([k,a,name,T,u,f])=>{const n=S.md[k]||0,v=f(),to=T[Math.min(n,3)];return`<button class="${n?"":"yet"}" data-act="medal" data-v="${k}">${medal(n,a)}<b>${name}</b><small>${n>3?`${num(v)} ${un(v,u)}`:`${num(Math.min(v,to))} de ${num(to)} ${un(to,u)}`}</small>${bar(n>3?100:Math.min(1,v/to)*100,["#e09a5c","#93a5b5","#ffc81f","#35b9f2","#35b9f2"][n])}<span class="pips" role="img" aria-label="${n?"Medalha de "+TIER[n]:"Nenhuma medalha ainda"}">${[1,2,3,4].map(i=>`<i${i<=n?` style="background:${METAL[i][0]};border-color:${METAL[i][1]}"`:""}></i>`).join("")}</span></button>`}).join("")}</div></section></div></div>`;
+  <section class="surf"><h2>Medalhas<small>${got} de ${MED.length*4}</small></h2><p class="why tapm">Toque em uma medalha para ver os níveis e como conquistar.</p><div class="meds">${MED.map(([k,a,name,T,u,f])=>{const n=S.md[k]||0,v=f(),to=T[Math.min(n,3)];return`<button class="${n?"":"yet"}" data-act="medal" data-v="${k}">${medal(n,a)}<b>${name}</b><small>${n>3?`${num(v)} ${un(v,u)}`:`${num(Math.min(v,to))} de ${num(to)} ${un(to,u)}`}</small>${bar(n>3?100:Math.min(1,v/to)*100,["#e09a5c","#93a5b5","#ffc81f","#35b9f2","#35b9f2"][n])}<span class="pips" role="img" aria-label="${n?"Medalha de "+TIER[n]:"Nenhuma medalha ainda"}">${[1,2,3,4].map(i=>`<i${i<=n?` style="background:${METAL[i][0]};border-color:${METAL[i][1]}"`:""}></i>`).join("")}</span></button>`}).join("")}</div></section></div></div>`;
   closet();fill();
 }
 const newLeft=d=>{const t=S.days[dkey(Date.now())];return Math.max(0,d.lim+((t&&t.xt[d.id])||0)-((t&&t.nw[d.id])||0))};
